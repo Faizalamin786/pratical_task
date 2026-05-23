@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Amazon Prime Video</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Amazon+Ember:wght@400;700&family=Ember:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --bg-dark: #0f0f1a;
+      --bg-nav: #1a1a2e;
+      --bg-card: #16213e;
+      --accent-blue: #00a8e1;
+      --accent-gold: #f5a623;
+      --text-white: #ffffff;
+      --text-gray: #b0b3b8;
+      --text-light: #e0e0e0;
+      --dropdown-bg: rgba(20, 20, 40, 0.97);
+      --nav-height: 60px;
+      --font-main: 'Segoe UI', 'Arial', sans-serif;
+    }
+
+    /* ===== INTERNAL CSS - RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      background-color: var(--bg-nav);
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--accent-gold);
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 20px;
+    }
+
+    .nav-links li a {
+      text-decoration: none;
+      color: var(--text-gray);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+    }
+
+    .nav-links li a:hover,
+    .nav-links li a.active {
+      color: var(--text-white);
+    }
+
+    .nav-links li a.active {
+      font-weight: 600;
+    }
+
+    /* ===== DIVIDER ===== */
+    .nav-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .nav-subscriptions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-gray);
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .nav-subscriptions:hover {
+      color: var(--text-white);
+    }
+
+    /* ===== RIGHT NAV ===== */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-icon {
+      color: var(--text-gray);
+      font-size: 20px;
+      cursor: pointer;
+      transition: color 0.2s;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .nav-icon:hover {
+      color: var(--text-white);
+    }
+
+    /* ===== LANGUAGE DROPDOWN ===== */
+    .lang-wrapper {
+      position: relative;
+    }
+
+    .lang-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--text-white);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .lang-arrow {
+      font-size: 10px;
+      margin-left: 2px;
+      transition: transform 0.3s;
+    }
+
+    .lang-wrapper.open .lang-arrow {
+      transform: rotate(180deg);
+    }
+
+    /* ===== LANGUAGE DROPDOWN MENU ===== */
+    .lang-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: var(--dropdown-bg);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 18px 20px;
+      min-width: 520px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+      z-index: 2000;
+    }
+
+    .lang-wrapper.open .lang-dropdown {
+      display: block;
+      animation: fadeDown 0.2s ease;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px 10px;
+    }
+
+    .lang-option {
+      padding: 7px 10px;
+      color: var(--text-light);
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 4px;
+      text-decoration: none;
+      display: block;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .lang-option:hover {
+      background: rgba(0,168,225,0.2);
+      color: var(--accent-blue);
+    }
+
+    .lang-option.selected {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    /* ===== APPS GRID ICON ===== */
+    .apps-icon {
+      display: grid;
+      grid-template-columns: repeat(3, 5px);
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .apps-icon span {
+      display: block;
+      width: 5px;
+      height: 5px;
+      background: var(--text-gray);
+      border-radius: 50%;
+    }
+
+    /* ===== USER AVATAR ===== */
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), #0077b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    /* ===== JOIN PRIME BUTTON ===== */
+    .btn-join {
+      background: var(--accent-blue);
+      color: #000;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-join:hover {
+      background: #00bfff;
+      transform: translateY(-1px);
+    }
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      margin-top: var(--nav-height);
+      min-height: calc(100vh - var(--nav-height));
+      background: linear-gradient(135deg, #0a0a1a 0%, #0d1b2a 40%, #1a1a3e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0,168,225,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -100px;
+      left: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      text-align: center;
+      z-index: 1;
+      padding: 40px 20px;
+      max-width: 700px;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+      color: var(--text-white);
+    }
+
+    .hero-content h1 span {
+      color: var(--accent-blue);
+    }
+
+    .hero-content p {
+      font-size: 18px;
+      color: var(--text-gray);
+      line-height: 1.6;
+      margin-bottom: 36px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn-signin {
+      background: transparent;
+      color: var(--text-white);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 32px;
+      border-radius: 6px;
+      border: 2px solid var(--text-white);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-signin:hover {
+      background: var(--text-white);
+      color: #000;
+    }
+
+    /* ===== PAGE NAV ===== */
+    .page-nav {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 100;
+      background: rgba(0,0,0,0.5);
+      padding: 10px 20px;
+      border-radius: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .page-nav a {
+      color: var(--text-gray);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      transition: all 0.2s;
+    }
+
+    .page-nav a:hover, .page-nav a.current {
+      background: var(--accent-blue);
+      color: #000;
+      font-weight: 700;
+    }
+
+    /* ===== DECORATIVE FLOATING BADGES ===== */
+    .floating-badge {
+      position: absolute;
+      background: rgba(0,168,225,0.1);
+      border: 1px solid rgba(0,168,225,0.3);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--accent-blue);
+      font-weight: 600;
+      letter-spacing: 1px;
+      animation: floatBadge 4s ease-in-out infinite;
+    }
+
+    .floating-badge:nth-child(1) { top: 20%; left: 8%; animation-delay: 0s; }
+    .floating-badge:nth-child(2) { top: 35%; right: 8%; animation-delay: 1.5s; }
+    .floating-badge:nth-child(3) { bottom: 25%; left: 12%; animation-delay: 0.8s; }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px); opacity: 0.7; }
+      50% { transform: translateY(-12px); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav>
+    <div class="nav-left">
+      <!-- LOGO -->
+      <a href="index.html" class="logo">prime <span>video</span></a>
+
+      <!-- NAV LINKS -->
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="movies.html">Movies</a></li>
+        <li><a href="movies.html">TV shows</a></li>
+        <li><a href="movies.html">Live TV</a></li>
+      </ul>
+
+      <!-- DIVIDER -->
+      <div class="nav-divider"></div>
+
+      <!-- SUBSCRIPTIONS -->
+      <a href="home.html" class="nav-subscriptions">
+        &#9783; Subscriptions
+      </a>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="nav-right">
+      <!-- SEARCH -->
+      <button class="nav-icon" title="Search">&#128269;</button>
+
+      <!-- LANGUAGE DROPDOWN -->
+      <div class="lang-wrapper" id="langWrapper">
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()">
+          EN <span class="lang-arrow" id="langArrow">&#9650;</span>
+        </button>
+        <div class="lang-dropdown" id="langDropdown">
+          <div class="lang-grid">
+            <a class="lang-option" href="#">Bahasa Indonesia</a>
+            <a class="lang-option" href="#">Italiano</a>
+            <a class="lang-option" href="#">Suomi</a>
+            <a class="lang-option" href="#">العربية</a>
+            <a class="lang-option" href="#">Bahasa Melayu</a>
+            <a class="lang-option" href="#">Magyar</a>
+            <a class="lang-option" href="#">Svenska</a>
+            <a class="lang-option" href="#">हिन्दी</a>
+            <a class="lang-option" href="#">Dansk</a>
+            <a class="lang-option" href="#">Nederlands</a>
+            <a class="lang-option" href="#">Türkçe</a>
+            <a class="lang-option" href="#">தமிழ்</a>
+            <a class="lang-option" href="#">Deutsch</a>
+            <a class="lang-option" href="#">Norsk</a>
+            <a class="lang-option" href="#">Wikang Filipino</a>
+            <a class="lang-option" href="#">తెలుగు</a>
+            <a class="lang-option selected" href="#">English</a>
+            <a class="lang-option" href="#">Polski</a>
+            <a class="lang-option" href="#">Čeština</a>
+            <a class="lang-option" href="#">ภาษาไทย</a>
+            <a class="lang-option" href="#">Español</a>
+            <a class="lang-option" href="#">Português (Brasil)</a>
+            <a class="lang-option" href="#">Ελληνικά</a>
+            <a class="lang-option" href="#">日本語</a>
+            <a class="lang-option" href="#">Español Latinoamérica</a>
+            <a class="lang-option" href="#">Português (Portugal)</a>
+            <a class="lang-option" href="#">Русский</a>
+            <a class="lang-option" href="#">简体中文</a>
+            <a class="lang-option" href="#">Français</a>
+            <a class="lang-option" href="#">Română</a>
+            <a class="lang-option" href="#">עברית</a>
+            <a class="lang-option" href="#">繁體中文</a>
+            <a class="lang-option" href="#">한국어</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPS GRID -->
+      <div class="apps-icon" title="Apps">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+
+      <!-- USER AVATAR -->
+      <div class="user-avatar" title="Account">U</div>
+
+      <!-- JOIN PRIME -->
+      <a href="#" class="btn-join">Join Prime</a>
+    </div>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero">
+    <div class="floating-badge">4K ULTRA HD</div>
+    <div class="floating-badge">EXCLUSIVE ORIGINALS</div>
+    <div class="floating-badge">AD-FREE STREAMING</div>
+
+    <div class="hero-content">
+      <h1>Welcome to <span>Prime Video</span></h1>
+      <p>Join Prime to watch the latest movies, TV shows and award-winning Amazon Originals</p>
+      <a href="#" class="btn-signin">Sign in to join Prime</a>
+    </div>
+  </section>
+
+  <!-- PAGE NAVIGATION -->
+  <div class="page-nav">
+    <a href="index.html" class="current">🏠 Home</a>
+    <a href="home.html">🎬 Sections</a>
+    <a href="movies.html">🎥 Movies</a>
+  </div>
+
+  <!-- ===== INLINE JS ===== -->
+  <script>
+    function toggleLang() {
+      const wrapper = document.getElementById('langWrapper');
+      wrapper.classList.toggle('open');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+      const wrapper = document.getElementById('langWrapper');
+      if (!wrapper.contains(e.target)) {
+        wrapper.classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>
